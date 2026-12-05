@@ -121,8 +121,8 @@
                     </group>
 
                     <notebook>
-                        <page string="Picks">
-                            <field name="pick_ids" nolabel="1">
+                        <page string="Picks" name="picks">
+                            <field name="pick_ids" nolabel="1" widget="fpl_manager_picks" options="{'default_mode': 'pitch'}">
                                 <list>
                                     <field name="element_id" column_invisible="1"/>
                                     <field name="team_id" column_invisible="1"/>

@@ -3,6 +3,7 @@ import logging
 import os
 import subprocess
 import sys
+from collections import defaultdict
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -13,6 +14,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..services.fpl_api_client import FPLApiClient, FPLApiException
+from .fpl_gameweek_picks import LINE_ORDER, STARTING_XI
 from .master_data import REGIONS
 
 _logger = logging.getLogger(__name__)
@@ -207,6 +209,64 @@ class FPLManagerTeam(models.Model):
                 warning = _(TOKEN_EXPIRED_MESSAGE, manager=self.manager_id)
         self.sync_manager_data(manager_id=self.manager_id, public_only=public_only)
         return warning
+
+    # ------------------------------------------------------------------
+    # Client API (pitch view of the "Picks" tab)
+    # ------------------------------------------------------------------
+
+    def get_squad_pitch_data(self):
+        """Current squad (team of the next deadline, from /my-team/) on a
+        pitch: the starting XI by line (GKP, DEF, MID, FWD), the bench, the
+        fixtures of the gameweek and the transfer summary. Read only: the
+        squad is synced with the manager (form opening, cron, buttons)."""
+        self.ensure_one()
+        picks = self.pick_ids.sorted('position')
+        if not picks:
+            return {'found': False, 'has_token': self.has_fpl_token}
+
+        Events = self.env['fpl.events']
+        event = Events.search([('is_current_season', '=', True), ('is_next', '=', True)], limit=1) \
+            or Events.search([('is_current_season', '=', True), ('is_current', '=', True)], limit=1)
+        fixtures_by_team = defaultdict(list)
+        if event:
+            for fixture in self.env['fpl.gameweek.fixtures'].search([('event_id', '=', event.id)],
+                                                                    order='kickoff_time, id'):
+                fixtures_by_team[fixture.team_h.id].append(fixture)
+                fixtures_by_team[fixture.team_a.id].append(fixture)
+        statuses = dict(self.env['fpl.elements']._fields['status']._description_selection(self.env))
+
+        rows = {position: [] for position in LINE_ORDER}
+        bench = []
+        for pick in picks:
+            player = pick._get_pitch_player(fixtures_by_team.get(pick.element_id.fpl_team_id.id, []), statuses)
+            if pick.position > STARTING_XI:
+                bench.append(player)
+            else:
+                rows.setdefault(player['position'], []).append(player)
+
+        return {
+            'found': True,
+            'synced_at': fields.Datetime.to_string(self.last_sync_date) if self.last_sync_date else False,
+            'event': {
+                'id': event.id,
+                'name': event.name,
+                'deadline_time': fields.Datetime.to_string(event.deadline_time) if event.deadline_time else False,
+            } if event else False,
+            'summary': {
+                'bank': self.bank,
+                'value': self.value,
+                'selling_value': sum(picks.mapped('selling_price')),
+                'purchase_value': sum(picks.mapped('purchase_price')),
+                'transfers_limit': self.limit,
+                'transfers_made': self.made,
+                'transfers_cost': self.cost,
+                # 'unlimited' during a Wildcard / Free Hit, 'cost' otherwise
+                'transfers_status': self.status or False,
+            },
+            # Unknown positions (should not happen) are shown on their own line
+            'rows': [row for row in rows.values() if row],
+            'bench': bench,
+        }
 
     # ------------------------------------------------------------------
     # FPL tokens

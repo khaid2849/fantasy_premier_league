@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- "Picks" tab of the manager team form: list or pitch, as the user chooses -->
+    <t t-name="fantasy_premier_league.ManagerPicksField">
+        <div class="o_fpl_manager_picks">
+            <div class="o_fpl_view_switch">
+                <div class="btn-group" role="group" aria-label="Display mode">
+                    <button type="button" title="Pitch" aria-label="Pitch"
+                            t-att-class="{'btn btn-secondary': true, 'active': display.mode === 'pitch'}"
+                            t-att-aria-pressed="display.mode === 'pitch' ? 'true' : 'false'"
+                            t-on-click="() => this.setDisplayMode('pitch')">
+                        <i class="fa fa-futbol-o me-1"/>Pitch
+                    </button>
+                    <button type="button" title="List" aria-label="List"
+                            t-att-class="{'btn btn-secondary': true, 'active': display.mode === 'list'}"
+                            t-att-aria-pressed="display.mode === 'list' ? 'true' : 'false'"
+                            t-on-click="() => this.setDisplayMode('list')">
+                        <i class="oi oi-view-list me-1"/>List
+                    </button>
+                </div>
+            </div>
+            <FplSquadBoard t-if="display.mode === 'pitch'"
+                           managerId="props.record.resId || false"
+                           syncKey="squadSyncKey"/>
+            <t t-else="" t-call="web.X2ManyField"/>
+        </div>
+    </t>
+
+    <t t-name="fantasy_premier_league.SquadBoard">
+        <div class="o_fpl_picks o_fpl_squad">
+            <div t-if="state.loading and !state.data" class="o_fpl_picks_placeholder">
+                <i class="fa fa-circle-o-notch fa-spin fa-2x text-primary"/>
+                <span class="text-muted">Loading the squad...</span>
+            </div>
+            <t t-elif="state.data">
+                <t t-set="data" t-value="state.data"/>
+                <t t-call="fantasy_premier_league.SquadBoardContent"/>
+            </t>
+            <div t-elif="state.loaded" class="o_fpl_picks_placeholder text-muted" t-esc="emptyMessage"/>
+        </div>
+    </t>
+
+    <t t-name="fantasy_premier_league.SquadBoardContent">
+        <div t-attf-class="o_fpl_picks_content {{ state.loading ? 'o_fpl_picks_busy' : '' }}">
+            <!-- Summary -->
+            <div class="o_fpl_picks_summary">
+                <div class="o_fpl_picks_points">
+                    <div class="d-flex flex-column min-w-0">
+                        <span class="o_fpl_squad_event">
+                            <t t-if="data.event" t-esc="data.event.name"/>
+                            <t t-else="">Squad</t>
+                        </span>
+                        <span t-if="deadline" class="o_fpl_picks_points_label">Deadline <t t-esc="deadline"/></span>
+                        <span t-if="syncedAgo" class="o_fpl_picks_points_label opacity-75">Synced <t t-esc="syncedAgo"/></span>
+                    </div>
+                    <div class="o_fpl_picks_points_side">
+                        <span t-if="captain">Captain <b t-esc="captain.name"/></span>
+                        <span t-if="viceCaptain">Vice <b t-esc="viceCaptain.name"/></span>
+                    </div>
+                </div>
+                <div class="o_fpl_picks_stats o_fpl_squad_stats">
+                    <div t-foreach="summaryItems" t-as="item" t-key="item_index" class="o_fpl_picks_stat">
+                        <span class="o_fpl_picks_label" t-esc="item.label"/>
+                        <span class="o_fpl_picks_stat_value" t-esc="item.value"/>
+                        <span t-attf-class="o_fpl_picks_stat_note {{ item.noteClass or 'text-muted' }}" t-esc="item.note or ''"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="o_fpl_picks_main">
+                <div class="o_fpl_picks_left">
+                    <t t-call="fantasy_premier_league.PitchStartingXI"/>
+
+                    <!-- Bench -->
+                    <div class="o_fpl_bench">
+                        <div class="o_fpl_bench_head">
+                            <span class="fw-bold">Substitutes</span>
+                            <span t-if="isBenchBoost" class="text-muted small">Bench Boost active</span>
+                        </div>
+                        <div class="o_fpl_bench_row">
+                            <div t-foreach="data.bench" t-as="player" t-key="player.id" class="o_fpl_bench_slot">
+                                <span class="o_fpl_picks_label text-center" t-esc="benchLabel(player)"/>
+                                <t t-call="fantasy_premier_league.PicksPlayerCard"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="o_fpl_legend">
+                        <span><span class="o_fpl_badge">C</span>Captain</span>
+                        <span><span class="o_fpl_badge o_fpl_badge_vice">V</span>Vice-captain</span>
+                        <span><span class="o_fpl_status o_fpl_status_75">!</span>75%</span>
+                        <span><span class="o_fpl_status o_fpl_status_50">!</span>50%</span>
+                        <span><span class="o_fpl_status o_fpl_status_25">!</span>25%</span>
+                        <span><span class="o_fpl_status o_fpl_status_injured">+</span>Injured</span>
+                        <span><span class="o_fpl_status o_fpl_status_suspended"/>Suspended</span>
+                        <span><span class="o_fpl_status o_fpl_status_out">!</span>Unavailable</span>
+                    </div>
+                </div>
+
+                <!-- Selected player -->
+                <aside t-if="selectedPlayer" class="o_fpl_panel" aria-label="Player details">
+                    <t t-set="player" t-value="selectedPlayer"/>
+                    <t t-call="fantasy_premier_league.SquadPlayerPanel"/>
+                </aside>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="fantasy_premier_league.SquadPlayerPanel">
+        <t t-call="fantasy_premier_league.PitchPanelHead"/>
+
+        <div class="o_fpl_panel_body">
+            <t t-call="fantasy_premier_league.PitchPanelAvailability"/>
+
+            <!-- Prices -->
+            <div class="o_fpl_panel_figures o_fpl_panel_prices">
+                <div>
+                    <span class="o_fpl_picks_label">Selling price</span>
+                    <span class="o_fpl_panel_figure" t-esc="formatMoney(player.selling_price)"/>
+                </div>
+                <div>
+                    <span class="o_fpl_picks_label">Purchase price</span>
+                    <span class="o_fpl_panel_figure" t-esc="formatMoney(player.purchase_price)"/>
+                </div>
+                <div>
+                    <span class="o_fpl_picks_label">Current price</span>
+                    <span class="o_fpl_panel_figure">
+                        <t t-esc="formatMoney(player.now_cost)"/>
+                        <small t-if="priceChange(player)"
+                               t-attf-class="ms-1 {{ player.cost_change_event > 0 ? 'text-success' : 'text-danger' }}"
+                               title="Price change this gameweek" t-esc="priceChange(player)"/>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="o_fpl_panel_figures">
+                <div t-foreach="playerFigures(player)" t-as="figure" t-key="figure_index">
+                    <span class="o_fpl_picks_label" t-esc="figure.label"/>
+                    <span class="o_fpl_panel_figure" t-esc="figure.value"/>
+                </div>
+            </div>
+
+            <!-- Fixtures of the gameweek -->
+            <div t-if="!player.fixtures.length" class="o_fpl_panel_fixture text-muted">No fixture this gameweek.</div>
+            <div t-foreach="player.fixtures" t-as="fixture" t-key="fixture.id" class="o_fpl_panel_fixture">
+                <div class="o_fpl_panel_teams">
+                    <span class="text-end" t-esc="fixture.home_name"/>
+                    <span class="o_fpl_panel_score" t-esc="fixtureCenter(fixture)"/>
+                    <span t-esc="fixture.away_name"/>
+                </div>
+                <span class="o_fpl_panel_fixture_status">
+                    <span t-if="fixture.live" class="o_fpl_live_dot"/>
+                    <t t-esc="fixtureStatus(fixture)"/>
+                </span>
+            </div>
+
+            <button type="button" class="btn btn-outline-secondary w-100" t-on-click="() => this.openPlayer(player.element_id)">
+                Open player
+            </button>
+        </div>
+    </t>
+</templates>

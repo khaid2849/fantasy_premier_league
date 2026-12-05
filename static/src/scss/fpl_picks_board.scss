@@ -747,3 +747,69 @@ $o-fpl-card-text: #1d1f25;
         min-width: 0;
     }
 }
+
+// ---------------------------------------------------------------------------
+// "Picks" tab of the manager form: list / pitch switch and current squad
+// ---------------------------------------------------------------------------
+
+// The form only stretches x2many fields displayed as lists: same for the pitch
+.o_field_widget:has(> .o_fpl_manager_picks) {
+    width: 100%;
+}
+
+.o_fpl_manager_picks {
+    width: 100%;
+
+    .o_fpl_view_switch {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0.5rem;
+    }
+}
+
+.o_fpl_squad {
+    .o_fpl_squad_event {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.15;
+        white-space: nowrap;
+    }
+}
+
+.o_fpl_panel .o_fpl_panel_figures {
+    display: grid;
+    // 3 prices on a row, 4 figures on 2 x 2: no empty cell
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    &.o_fpl_panel_prices {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid $border-color;
+    border-radius: 0.625rem;
+    background-color: $border-color;
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        min-width: 0;
+        padding: 0.5rem 0.625rem;
+        background-color: $o-view-background-color;
+    }
+
+    .o_fpl_picks_label {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: $o-main-color-muted;
+    }
+
+    .o_fpl_panel_figure {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+}

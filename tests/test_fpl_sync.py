@@ -306,6 +306,51 @@ class TestGameweekPicks(FplSyncCase):
 
 
 @tagged('post_install', '-at_install', 'fantasy_premier_league')
+class TestManagerSquad(FplSyncCase):
+
+    def test_squad_pitch_data(self):
+        manager = self.env['fpl.manager.team'].create({
+            'manager_id': 99999903, 'name': 'Squad Team', 'bank': 1.5, 'value': 101.2,
+            'limit': 1, 'made': 2, 'cost': 4, 'status': 'cost',
+        })
+        self.assertEqual(manager.get_squad_pitch_data(), {'found': False, 'has_token': False})
+
+        next_event = self.env['fpl.events'].create({
+            'event_id': 2, 'name': 'Gameweek 2', 'deadline_time': datetime(2031, 8, 22, 10, 0), 'is_next': True,
+        })
+        self.env['fpl.gameweek.fixtures']._sync_fixtures([self._fixture_payload(
+            code=7700002, id=9002, event=2, started=False, minutes=0, kickoff_time='2031-08-23T14:00:00Z',
+        )], send_live_notifications=False)
+        self.striker.write({'now_cost': 7.5, 'cost_change_event': 1, 'form': '6.5'})
+        self.keeper.write({'status': 'i', 'chance_of_playing_next_round': '0', 'news': 'Hamstring'})
+        self.env['fpl.picks'].create([
+            {'manager_id': manager.id, 'element_id': self.striker.id, 'element_type_id': self.fwd_type.id,
+             'position': 11, 'multiplier': 3, 'is_captain': True, 'selling_price': 7.4, 'purchase_price': 7.2},
+            {'manager_id': manager.id, 'element_id': self.keeper.id, 'element_type_id': self.fwd_type.id,
+             'position': 12, 'multiplier': 0, 'is_vice_captain': True, 'selling_price': 4.5,
+             'purchase_price': 4.6},
+        ])
+
+        data = manager.get_squad_pitch_data()
+        self.assertTrue(data['found'])
+        self.assertEqual(data['event']['id'], next_event.id, "The squad is the team of the next deadline")
+        summary = data['summary']
+        self.assertEqual((summary['bank'], summary['transfers_limit'], summary['transfers_made']), (1.5, 1, 2))
+        self.assertAlmostEqual(summary['selling_value'], 11.9)
+        self.assertAlmostEqual(summary['purchase_value'], 11.8)
+
+        (captain,), = data['rows']
+        bench, = data['bench']
+        self.assertEqual((captain['multiplier'], captain['bench_order'], bench['bench_order']), (3, 0, 1))
+        self.assertEqual((captain['selling_price'], captain['now_cost'], captain['cost_change_event']),
+                         (7.4, 7.5, 0.1))
+        self.assertEqual((bench['status'], bench['chance'], bench['news']), ('i', 0, 'Hamstring'))
+        fixture, = captain['fixtures']
+        self.assertEqual((fixture['opponent'], fixture['is_home'], fixture['started']), ('AWA', True, False))
+        self.assertEqual(bench['fixtures'][0]['opponent'], 'HOM')
+
+
+@tagged('post_install', '-at_install', 'fantasy_premier_league')
 class TestManagerSync(FplSyncCase):
 
     def _standings(self, entries):

@@ -89,20 +89,7 @@
 
             <div class="o_fpl_picks_main">
                 <div class="o_fpl_picks_left">
-                    <!-- Starting XI -->
-                    <div class="o_fpl_pitch">
-                        <div class="o_fpl_pitch_mark o_fpl_pitch_box"/>
-                        <div class="o_fpl_pitch_mark o_fpl_pitch_six"/>
-                        <div class="o_fpl_pitch_mark o_fpl_pitch_circle"/>
-                        <div class="o_fpl_pitch_mark o_fpl_pitch_halfway"/>
-                        <div class="o_fpl_pitch_rows">
-                            <div t-foreach="data.rows" t-as="row" t-key="row_index" class="o_fpl_pitch_row">
-                                <t t-foreach="row" t-as="player" t-key="player.id">
-                                    <t t-call="fantasy_premier_league.PicksPlayerCard"/>
-                                </t>
-                            </div>
-                        </div>
-                    </div>
+                    <t t-call="fantasy_premier_league.PitchStartingXI"/>
 
                     <!-- Bench -->
                     <div class="o_fpl_bench">
@@ -145,6 +132,23 @@
         </div>
     </t>
 
+    <!-- Starting XI on the pitch, data.rows: the players by line -->
+    <t t-name="fantasy_premier_league.PitchStartingXI">
+        <div class="o_fpl_pitch">
+            <div class="o_fpl_pitch_mark o_fpl_pitch_box"/>
+            <div class="o_fpl_pitch_mark o_fpl_pitch_six"/>
+            <div class="o_fpl_pitch_mark o_fpl_pitch_circle"/>
+            <div class="o_fpl_pitch_mark o_fpl_pitch_halfway"/>
+            <div class="o_fpl_pitch_rows">
+                <div t-foreach="data.rows" t-as="row" t-key="row_index" class="o_fpl_pitch_row">
+                    <t t-foreach="row" t-as="player" t-key="player.id">
+                        <t t-call="fantasy_premier_league.PicksPlayerCard"/>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+
     <t t-name="fantasy_premier_league.PicksPlayerCard">
         <t t-set="flag" t-value="statusFlag(player)"/>
         <t t-set="badge" t-value="roleBadge(player)"/>
@@ -167,8 +171,8 @@
         </button>
     </t>
 
-    <t t-name="fantasy_premier_league.PicksPlayerPanel">
-        <t t-set="flag" t-value="statusFlag(player)"/>
+    <!-- Shared by the panels of the pitch views (see FplPitchBase) -->
+    <t t-name="fantasy_premier_league.PitchPanelHead">
         <div class="o_fpl_panel_head">
             <img class="o_fpl_panel_shirt" t-att-src="player.shirt_url" alt=""/>
             <div class="min-w-0">
@@ -177,20 +181,28 @@
             </div>
             <span t-if="roleLabel(player)" class="o_fpl_panel_role ms-auto" t-esc="roleLabel(player)"/>
         </div>
+    </t>
+
+    <t t-name="fantasy_premier_league.PitchPanelAvailability">
+        <t t-set="flag" t-value="statusFlag(player)"/>
+        <div t-if="flag" t-attf-class="o_fpl_panel_news {{ flag.cls }}">
+            <span t-attf-class="o_fpl_status {{ flag.cls }}" t-esc="flag.icon"/>
+            <div>
+                <div class="fw-bold" t-esc="statusHeadline(player)"/>
+                <div t-if="player.news" t-esc="player.news"/>
+                <div t-if="newsDate(player)" class="small opacity-75">Updated <t t-esc="newsDate(player)"/></div>
+            </div>
+        </div>
+        <div t-else="" class="o_fpl_panel_available">
+            <i class="fa fa-check-circle text-success"/> Available
+        </div>
+    </t>
+
+    <t t-name="fantasy_premier_league.PicksPlayerPanel">
+        <t t-call="fantasy_premier_league.PitchPanelHead"/>
 
         <div class="o_fpl_panel_body">
-            <!-- Availability -->
-            <div t-if="flag" t-attf-class="o_fpl_panel_news {{ flag.cls }}">
-                <span t-attf-class="o_fpl_status {{ flag.cls }}" t-esc="flag.icon"/>
-                <div>
-                    <div class="fw-bold" t-esc="statusHeadline(player)"/>
-                    <div t-if="player.news" t-esc="player.news"/>
-                    <div t-if="newsDate(player)" class="small opacity-75">Updated <t t-esc="newsDate(player)"/></div>
-                </div>
-            </div>
-            <div t-else="" class="o_fpl_panel_available">
-                <i class="fa fa-check-circle text-success"/> Available
-            </div>
+            <t t-call="fantasy_premier_league.PitchPanelAvailability"/>
 
             <!-- Fixtures and points breakdown -->
             <div t-if="!player.fixtures.length" class="o_fpl_panel_fixture text-muted">No fixture this gameweek.</div>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- "League Standings" list: a loading animation instead of the table while the live standings are fetched -->
+    <t t-name="fantasy_premier_league.TableStandingsListView" t-inherit="web.ListView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-component='props.Renderer']" position="attributes">
+            <attribute name="t-if">!standings.syncing</attribute>
+        </xpath>
+        <xpath expr="//t[@t-component='props.Renderer']" position="after">
+            <t t-else="" t-call="fantasy_premier_league.TableStandingsLoader"/>
+        </xpath>
+    </t>
+
+    <t t-name="fantasy_premier_league.TableStandingsLoader">
+        <div class="o_fpl_standings_loader" role="status" aria-live="polite">
+            <div class="o_fpl_standings_loader_head">
+                <span class="o_fpl_standings_loader_ball" aria-hidden="true">
+                    <i class="fa fa-futbol-o"/>
+                </span>
+                <div>
+                    <div class="o_fpl_standings_loader_title">Updating the live standings...</div>
+                    <div class="o_fpl_standings_loader_text">Latest results and form from the Premier League</div>
+                </div>
+            </div>
+            <table class="o_fpl_standings_loader_table" aria-hidden="true">
+                <thead>
+                    <tr>
+                        <th class="o_fpl_sk_pos">Pos</th>
+                        <th>Team</th>
+                        <th class="o_fpl_sk_num">PL</th>
+                        <th class="o_fpl_sk_num">W</th>
+                        <th class="o_fpl_sk_num">D</th>
+                        <th class="o_fpl_sk_num">L</th>
+                        <th class="o_fpl_sk_num">GF</th>
+                        <th class="o_fpl_sk_num">GA</th>
+                        <th class="o_fpl_sk_num">GD</th>
+                        <th class="o_fpl_sk_num">Pts</th>
+                        <th>Form</th>
+                        <th>Next</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="loaderRows" t-as="row" t-key="row" t-attf-style="--o-fpl-sk-row: {{ row }}">
+                        <td class="o_fpl_sk_pos" t-esc="row"/>
+                        <td>
+                            <span class="o_fpl_sk o_fpl_sk_logo"/>
+                            <span t-attf-class="o_fpl_sk o_fpl_sk_name {{ row % 3 === 0 ? 'o_fpl_sk_short' : '' }}"/>
+                        </td>
+                        <td t-foreach="[1, 2, 3, 4, 5, 6, 7, 8]" t-as="col" t-key="col" class="o_fpl_sk_num">
+                            <span class="o_fpl_sk o_fpl_sk_cell"/>
+                        </td>
+                        <td>
+                            <span t-foreach="[1, 2, 3, 4, 5]" t-as="chip" t-key="chip" class="o_fpl_sk o_fpl_sk_chip"/>
+                        </td>
+                        <td>
+                            <span class="o_fpl_sk o_fpl_sk_logo"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </t>
+</templates>

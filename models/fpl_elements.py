@@ -179,10 +179,10 @@ class FPLElements(models.Model):
     def cron_get_data_element_summary(self, batch_size=SUMMARY_BATCH_SIZE):
         """Refresh the per-player summaries, a batch of players per call.
 
-        The players with the oldest summary go first; ``_notify_progress``
-        makes ir.cron call this method again right away (committing between
-        calls) until every player is fresh, so a failure only loses the
-        current batch and the job never holds one huge transaction.
+        The players with the oldest summary go first; ``_commit_progress``
+        commits the batch and makes ir.cron call this method again right away
+        until every player is fresh, so a failure only loses the current
+        batch and the job never holds one huge transaction.
         """
         stale_domain = [
             ('removed', '=', False),
@@ -193,7 +193,7 @@ class FPLElements(models.Model):
         if elements:
             elements._sync_element_summaries()
         remaining = self.search_count(stale_domain)
-        self.env['ir.cron']._notify_progress(done=len(elements), remaining=remaining)
+        self.env['ir.cron']._commit_progress(len(elements), remaining=remaining)
         _logger.info("Element summary sync: %s players done, %s remaining", len(elements), remaining)
         return remaining
 

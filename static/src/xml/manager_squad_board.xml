@@ -7,63 +7,63 @@
             <div class="o_fpl_view_switch">
                 <div class="btn-group" role="group" aria-label="Display mode">
                     <button type="button" title="Pitch" aria-label="Pitch"
-                            t-att-class="{'btn btn-secondary': true, 'active': display.mode === 'pitch'}"
-                            t-att-aria-pressed="display.mode === 'pitch' ? 'true' : 'false'"
+                            t-att-class="{'btn btn-secondary': true, 'active': this.display.mode === 'pitch'}"
+                            t-att-aria-pressed="this.display.mode === 'pitch' ? 'true' : 'false'"
                             t-on-click="() => this.setDisplayMode('pitch')">
-                        <i class="fa fa-futbol-o me-1"/>Pitch
+                        <i class="oi me-1" data-icon="sports_soccer"/>Pitch
                     </button>
                     <button type="button" title="List" aria-label="List"
-                            t-att-class="{'btn btn-secondary': true, 'active': display.mode === 'list'}"
-                            t-att-aria-pressed="display.mode === 'list' ? 'true' : 'false'"
+                            t-att-class="{'btn btn-secondary': true, 'active': this.display.mode === 'list'}"
+                            t-att-aria-pressed="this.display.mode === 'list' ? 'true' : 'false'"
                             t-on-click="() => this.setDisplayMode('list')">
                         <i class="oi oi-view-list me-1"/>List
                     </button>
                 </div>
             </div>
-            <FplSquadBoard t-if="display.mode === 'pitch'"
-                           managerId="props.record.resId || false"
-                           syncKey="squadSyncKey"/>
+            <FplSquadBoard t-if="this.display.mode === 'pitch'"
+                           managerId="this.props.record.resId || false"
+                           syncKey="this.squadSyncKey"/>
             <t t-else="" t-call="web.X2ManyField"/>
         </div>
     </t>
 
     <t t-name="fantasy_premier_league.SquadBoard">
         <div class="o_fpl_picks o_fpl_squad">
-            <div t-if="state.loading and !state.data" class="o_fpl_picks_placeholder">
-                <i class="fa fa-circle-o-notch fa-spin fa-2x text-primary"/>
+            <div t-if="this.state.loading and !this.state.data" class="o_fpl_picks_placeholder">
+                <i class="oi oi-spin oi-2x text-primary" data-icon="progress_activity"/>
                 <span class="text-muted">Loading the squad...</span>
             </div>
-            <t t-elif="state.data">
-                <t t-set="data" t-value="state.data"/>
+            <t t-elif="this.state.data">
+                <t t-set="data" t-value="this.state.data"/>
                 <t t-call="fantasy_premier_league.SquadBoardContent"/>
             </t>
-            <div t-elif="state.loaded" class="o_fpl_picks_placeholder text-muted" t-esc="emptyMessage"/>
+            <div t-elif="this.state.loaded" class="o_fpl_picks_placeholder text-muted" t-out="this.emptyMessage"/>
         </div>
     </t>
 
     <t t-name="fantasy_premier_league.SquadBoardContent">
-        <div t-attf-class="o_fpl_picks_content {{ state.loading ? 'o_fpl_picks_busy' : '' }}">
+        <div t-attf-class="o_fpl_picks_content {{ this.state.loading ? 'o_fpl_picks_busy' : '' }}">
             <!-- Summary -->
             <div class="o_fpl_picks_summary">
                 <div class="o_fpl_picks_points">
                     <div class="d-flex flex-column min-w-0">
                         <span class="o_fpl_squad_event">
-                            <t t-if="data.event" t-esc="data.event.name"/>
+                            <t t-if="data.event" t-out="data.event.name"/>
                             <t t-else="">Squad</t>
                         </span>
-                        <span t-if="deadline" class="o_fpl_picks_points_label">Deadline <t t-esc="deadline"/></span>
-                        <span t-if="syncedAgo" class="o_fpl_picks_points_label opacity-75">Synced <t t-esc="syncedAgo"/></span>
+                        <span t-if="this.deadline" class="o_fpl_picks_points_label">Deadline <t t-out="this.deadline"/></span>
+                        <span t-if="this.syncedAgo" class="o_fpl_picks_points_label opacity-75">Synced <t t-out="this.syncedAgo"/></span>
                     </div>
                     <div class="o_fpl_picks_points_side">
-                        <span t-if="captain">Captain <b t-esc="captain.name"/></span>
-                        <span t-if="viceCaptain">Vice <b t-esc="viceCaptain.name"/></span>
+                        <span t-if="this.captain">Captain <b t-out="this.captain.name"/></span>
+                        <span t-if="this.viceCaptain">Vice <b t-out="this.viceCaptain.name"/></span>
                     </div>
                 </div>
                 <div class="o_fpl_picks_stats o_fpl_squad_stats">
-                    <div t-foreach="summaryItems" t-as="item" t-key="item_index" class="o_fpl_picks_stat">
-                        <span class="o_fpl_picks_label" t-esc="item.label"/>
-                        <span class="o_fpl_picks_stat_value" t-esc="item.value"/>
-                        <span t-attf-class="o_fpl_picks_stat_note {{ item.noteClass or 'text-muted' }}" t-esc="item.note or ''"/>
+                    <div t-foreach="this.summaryItems" t-as="item" t-key="item_index" class="o_fpl_picks_stat">
+                        <span class="o_fpl_picks_label" t-out="item.label"/>
+                        <span class="o_fpl_picks_stat_value" t-out="item.value"/>
+                        <span t-attf-class="o_fpl_picks_stat_note {{ item.noteClass or 'text-muted' }}" t-out="item.note or ''"/>
                     </div>
                 </div>
             </div>
@@ -76,11 +76,11 @@
                     <div class="o_fpl_bench">
                         <div class="o_fpl_bench_head">
                             <span class="fw-bold">Substitutes</span>
-                            <span t-if="isBenchBoost" class="text-muted small">Bench Boost active</span>
+                            <span t-if="this.isBenchBoost" class="text-muted small">Bench Boost active</span>
                         </div>
                         <div class="o_fpl_bench_row">
                             <div t-foreach="data.bench" t-as="player" t-key="player.id" class="o_fpl_bench_slot">
-                                <span class="o_fpl_picks_label text-center" t-esc="benchLabel(player)"/>
+                                <span class="o_fpl_picks_label text-center" t-out="this.benchLabel(player)"/>
                                 <t t-call="fantasy_premier_league.PicksPlayerCard"/>
                             </div>
                         </div>
@@ -100,8 +100,8 @@
                 </div>
 
                 <!-- Selected player -->
-                <aside t-if="selectedPlayer" class="o_fpl_panel" aria-label="Player details">
-                    <t t-set="player" t-value="selectedPlayer"/>
+                <aside t-if="this.selectedPlayer" class="o_fpl_panel" aria-label="Player details">
+                    <t t-set="player" t-value="this.selectedPlayer"/>
                     <t t-call="fantasy_premier_league.SquadPlayerPanel"/>
                 </aside>
             </div>
@@ -118,28 +118,28 @@
             <div class="o_fpl_panel_figures o_fpl_panel_prices">
                 <div>
                     <span class="o_fpl_picks_label">Selling price</span>
-                    <span class="o_fpl_panel_figure" t-esc="formatMoney(player.selling_price)"/>
+                    <span class="o_fpl_panel_figure" t-out="this.formatMoney(player.selling_price)"/>
                 </div>
                 <div>
                     <span class="o_fpl_picks_label">Purchase price</span>
-                    <span class="o_fpl_panel_figure" t-esc="formatMoney(player.purchase_price)"/>
+                    <span class="o_fpl_panel_figure" t-out="this.formatMoney(player.purchase_price)"/>
                 </div>
                 <div>
                     <span class="o_fpl_picks_label">Current price</span>
                     <span class="o_fpl_panel_figure">
-                        <t t-esc="formatMoney(player.now_cost)"/>
-                        <small t-if="priceChange(player)"
+                        <t t-out="this.formatMoney(player.now_cost)"/>
+                        <small t-if="this.priceChange(player)"
                                t-attf-class="ms-1 {{ player.cost_change_event > 0 ? 'text-success' : 'text-danger' }}"
-                               title="Price change this gameweek" t-esc="priceChange(player)"/>
+                               title="Price change this gameweek" t-out="this.priceChange(player)"/>
                     </span>
                 </div>
             </div>
 
             <!-- Form -->
             <div class="o_fpl_panel_figures">
-                <div t-foreach="playerFigures(player)" t-as="figure" t-key="figure_index">
-                    <span class="o_fpl_picks_label" t-esc="figure.label"/>
-                    <span class="o_fpl_panel_figure" t-esc="figure.value"/>
+                <div t-foreach="this.playerFigures(player)" t-as="figure" t-key="figure_index">
+                    <span class="o_fpl_picks_label" t-out="figure.label"/>
+                    <span class="o_fpl_panel_figure" t-out="figure.value"/>
                 </div>
             </div>
 
@@ -147,13 +147,13 @@
             <div t-if="!player.fixtures.length" class="o_fpl_panel_fixture text-muted">No fixture this gameweek.</div>
             <div t-foreach="player.fixtures" t-as="fixture" t-key="fixture.id" class="o_fpl_panel_fixture">
                 <div class="o_fpl_panel_teams">
-                    <span class="text-end" t-esc="fixture.home_name"/>
-                    <span class="o_fpl_panel_score" t-esc="fixtureCenter(fixture)"/>
-                    <span t-esc="fixture.away_name"/>
+                    <span class="text-end" t-out="fixture.home_name"/>
+                    <span class="o_fpl_panel_score" t-out="this.fixtureCenter(fixture)"/>
+                    <span t-out="fixture.away_name"/>
                 </div>
                 <span class="o_fpl_panel_fixture_status">
                     <span t-if="fixture.live" class="o_fpl_live_dot"/>
-                    <t t-esc="fixtureStatus(fixture)"/>
+                    <t t-out="this.fixtureStatus(fixture)"/>
                 </span>
             </div>
 

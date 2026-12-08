@@ -3,11 +3,12 @@
 
     <!-- "League Standings" list: a loading animation instead of the table while the live standings are fetched -->
     <t t-name="fantasy_premier_league.TableStandingsListView" t-inherit="web.ListView" t-inherit-mode="primary">
-        <xpath expr="//t[@t-component='props.Renderer']" position="attributes">
-            <attribute name="t-if">!standings.syncing</attribute>
+        <!-- Placed before the renderer: its t-if / t-elif chain stays untouched -->
+        <xpath expr="//t[@t-component='this.props.Renderer']" position="before">
+            <t t-if="this.standings.syncing" t-call="fantasy_premier_league.TableStandingsLoader"/>
         </xpath>
-        <xpath expr="//t[@t-component='props.Renderer']" position="after">
-            <t t-else="" t-call="fantasy_premier_league.TableStandingsLoader"/>
+        <xpath expr="//t[@t-component='this.props.Renderer']" position="attributes">
+            <attribute name="t-if">this.model.isReady() and !this.standings.syncing</attribute>
         </xpath>
     </t>
 
@@ -15,7 +16,7 @@
         <div class="o_fpl_standings_loader" role="status" aria-live="polite">
             <div class="o_fpl_standings_loader_head">
                 <span class="o_fpl_standings_loader_ball" aria-hidden="true">
-                    <i class="fa fa-futbol-o"/>
+                    <i class="oi" data-icon="sports_soccer"/>
                 </span>
                 <div>
                     <div class="o_fpl_standings_loader_title">Updating the live standings...</div>
@@ -40,8 +41,8 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr t-foreach="loaderRows" t-as="row" t-key="row" t-attf-style="--o-fpl-sk-row: {{ row }}">
-                        <td class="o_fpl_sk_pos" t-esc="row"/>
+                    <tr t-foreach="this.loaderRows" t-as="row" t-key="row" t-attf-style="--o-fpl-sk-row: {{ row }}">
+                        <td class="o_fpl_sk_pos" t-out="row"/>
                         <td>
                             <span class="o_fpl_sk o_fpl_sk_logo"/>
                             <span t-attf-class="o_fpl_sk o_fpl_sk_name {{ row % 3 === 0 ? 'o_fpl_sk_short' : '' }}"/>

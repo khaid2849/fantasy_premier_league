@@ -65,10 +65,10 @@ class FPLElementSummaryHistory(models.Model):
     currency_id = fields.Many2one('res.currency')
     opponent_team_display = fields.Html(string='Opponent', compute='_compute_opponent_team_display', sanitize=False)
 
-    _sql_constraints = [
-        ('element_fixture_uniq', 'unique(element_id, fixture_id)',
-         'A player can only have one history line per fixture.'),
-    ]
+    _element_fixture_uniq = models.Constraint(
+        'unique(element_id, fixture_id)',
+        'A player can only have one history line per fixture.',
+    )
 
     def _get_summary_key(self):
         return self.fixture_id.id
@@ -124,10 +124,10 @@ class FPLElementSummaryHistoryPast(models.Model):
     expected_goals_conceded = fields.Float(string='Expected Goals Conceded')
     currency_id = fields.Many2one('res.currency')
 
-    _sql_constraints = [
-        ('element_season_uniq', 'unique(element_id, season_name)',
-         'A player can only have one line per past season.'),
-    ]
+    _element_season_uniq = models.Constraint(
+        'unique(element_id, season_name)',
+        'A player can only have one line per past season.',
+    )
 
     def _get_summary_key(self):
         return self.season_name
@@ -157,10 +157,10 @@ class FplElementSummaryFixture(models.Model):
     gameweek = fields.Integer(string='Gameweek', related='fixture_id.gameweek')
     opponent_team_display = fields.Html(string='Opponent', compute='_compute_opponent_team_display', sanitize=False)
 
-    _sql_constraints = [
-        ('element_fixture_uniq', 'unique(element_id, fixture_id)',
-         'A player can only have one line per upcoming fixture.'),
-    ]
+    _element_fixture_uniq = models.Constraint(
+        'unique(element_id, fixture_id)',
+        'A player can only have one line per upcoming fixture.',
+    )
 
     def _get_summary_key(self):
         return self.fixture_id.id

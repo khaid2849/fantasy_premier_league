@@ -28,10 +28,10 @@ class FplLeagueStandingsResults(models.Model):
     club_badge_src = fields.Char(string='Club Badge Src')
     name = fields.Html(string='Team & Manager', compute='_compute_team_and_manager', sanitize=False)
 
-    _sql_constraints = [
-        ('league_phase_entry_uniq', 'unique(league_id, phase_id, result_id)',
-         'An entry can only appear once per league standing.'),
-    ]
+    _league_phase_entry_uniq = models.Constraint(
+        'unique(league_id, phase_id, result_id)',
+        'An entry can only appear once per league standing.',
+    )
 
     @api.depends('entry_name', 'player_name', 'club_badge_src')
     def _compute_team_and_manager(self):

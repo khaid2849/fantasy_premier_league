@@ -1,4 +1,3 @@
-import base64
 import copy
 import hashlib
 import io
@@ -458,7 +457,7 @@ class TestFplToken(FplSyncCase):
         self.api.set('get_entry_history', (99999903,), {'current': [], 'past': []})
         self.session_dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.session_dir)
-        self.env['ir.config_parameter'].set_param('fantasy_premier_league.browser_session_dir', self.session_dir)
+        self.env['ir.config_parameter'].set_str('fantasy_premier_league.browser_session_dir', self.session_dir)
         # The token code commits on purpose (rotated tokens must survive a later error); tests may not
         patcher = patch.object(self.env.cr, 'commit', lambda: None)
         patcher.start()
@@ -573,8 +572,8 @@ class TestImages(FplSyncCase):
 
             self.assertTrue(self.home.photo)
             self.assertEqual(self.home.photo_checksum, hashlib.sha1(svg).hexdigest())
-            self.assertEqual(base64.b64decode(self.home.shirt_gkp_image), b'goalkeeper kit')
-            self.assertEqual(base64.b64decode(self.striker.photo), png)
+            self.assertEqual(bytes(self.home.shirt_gkp_image), b'goalkeeper kit')
+            self.assertEqual(bytes(self.striker.photo), png)
             self.assertFalse(self.away.photo, "404: nothing stored")
             self.assertTrue(self.away.logo_checked_at and self.away.shirts_checked_at and self.keeper.images_checked_at)
             self.assertIn(self.home._logo_url(), self.env['fpl.picks'].new({'element_id': self.striker.id}).team_display)

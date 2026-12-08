@@ -40,9 +40,10 @@ class FplGameweekPicks(models.Model):
     pick_lines = fields.One2many('fpl.gameweek.pick.lines', 'gameweek_pick_id', string='Pick Lines')
     synced_at = fields.Datetime(string='Synced At', readonly=True)
 
-    _sql_constraints = [
-        ('manager_event_uniq', 'unique(manager_id, event_id)', 'Picks already exist for this manager and gameweek.'),
-    ]
+    _manager_event_uniq = models.Constraint(
+        'unique(manager_id, event_id)',
+        'Picks already exist for this manager and gameweek.',
+    )
 
     @api.depends('manager_id.name', 'event_id.name')
     def _compute_display_name(self):

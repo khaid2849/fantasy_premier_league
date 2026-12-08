@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { useState } from "@odoo/owl";
+import { proxy } from "@odoo/owl";
 import { ListController } from "@web/views/list/list_controller";
 import { registry } from "@web/core/registry";
 import { listView } from "@web/views/list/list_view";
@@ -25,7 +25,7 @@ class FplTableStandingsListController extends ListController {
         this.searchBarToggler.state.showSearchBar = false;
         this.orm = useService("orm");
         this.notification = useService("notification");
-        this.standings = useState({ syncing: true });
+        this.standings = proxy({ syncing: true });
         this.loaderRows = LOADER_ROWS;
 
         // Started right away: runs alongside the initial load of the list

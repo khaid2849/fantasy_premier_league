@@ -1,6 +1,6 @@
 /** @odoo-module */
 
-import { onWillStart, onWillUpdateProps, useState } from "@odoo/owl";
+import { onWillStart, onWillUpdateProps, proxy, t, useProps } from "@odoo/owl";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
@@ -16,18 +16,18 @@ import { FplPitchBase } from "./pitch_base";
  */
 export class FplSquadBoard extends FplPitchBase {
     static template = "fantasy_premier_league.SquadBoard";
-    static props = {
-        managerId: { type: [Number, Boolean] },
+    props = useProps({
+        managerId: t.or([t.number(), t.boolean()]),
         // Changes when the record is reloaded (e.g. after a sync): the squad is fetched again
-        syncKey: { type: String, optional: true },
-    };
+        syncKey: t.string().optional(),
+    });
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
         this.notification = useService("notification");
 
-        this.state = useState({
+        this.state = proxy({
             data: null,
             hasToken: true,
             selectedId: false,

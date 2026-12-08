@@ -190,7 +190,7 @@
         <field name="model">fpl.leagues</field>
         <field name="arch" type="xml">
             <search string="Leagues">
-                <group expand="0" string="Group By">
+                <group>
                     <filter string="League" name="group_by_type" domain="[]" context="{'group_by': 'type'}"/>
                 </group>
             </search>

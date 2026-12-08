@@ -127,9 +127,10 @@ class FPLManagerTeam(models.Model):
     entry_history_ids = fields.One2many('fpl.entry.history', 'manager_id', string='Entry History')
     entry_past_ids = fields.One2many('fpl.past', 'manager_id', string='Entry Past')
 
-    _sql_constraints = [
-        ('manager_id_uniq', 'unique(manager_id)', 'This FPL manager already exists.'),
-    ]
+    _manager_id_uniq = models.Constraint(
+        'unique(manager_id)',
+        'This FPL manager already exists.',
+    )
 
     @api.depends('refresh_token', 'browser_session', 'browser_session_date')
     def _compute_has_fpl_token(self):
@@ -274,7 +275,7 @@ class FPLManagerTeam(models.Model):
 
     @api.model
     def _fpl_exchange_refresh_token(self, refresh_token):
-        client_id = self.env['ir.config_parameter'].sudo().get_param('fantasy_premier_league.oidc_client_id')
+        client_id = self.env['ir.config_parameter'].sudo().get_str('fantasy_premier_league.oidc_client_id')
         try:
             return FPLApiClient.refresh_access_token(refresh_token, client_id=client_id)
         except FPLApiException as e:
@@ -343,7 +344,7 @@ class FPLManagerTeam(models.Model):
         Credentials that FPL rejects are forgotten, and the user is told once.
         """
         manager = self.sudo()
-        client_id = self.env['ir.config_parameter'].sudo().get_param('fantasy_premier_league.oidc_client_id')
+        client_id = self.env['ir.config_parameter'].sudo().get_str('fantasy_premier_league.oidc_client_id')
         rejected = False
         if manager.refresh_token:
             try:
@@ -367,7 +368,7 @@ class FPLManagerTeam(models.Model):
         raise UserError(_(TOKEN_EXPIRED_MESSAGE, manager=self.manager_id))
 
     def _get_browser_session_dir(self):
-        return self.env['ir.config_parameter'].sudo().get_param(BROWSER_SESSION_DIR_PARAM, DEFAULT_BROWSER_SESSION_DIR)
+        return self.env['ir.config_parameter'].sudo().get_str(BROWSER_SESSION_DIR_PARAM, DEFAULT_BROWSER_SESSION_DIR)
 
     def _get_new_browser_session_file(self):
         """The session file saved by docker/fpl-login.sh for this manager, when
@@ -410,7 +411,7 @@ class FPLManagerTeam(models.Model):
         manager = self.sudo()
         if not manager.browser_session:
             return 'no_session', None
-        client_id = self.env['ir.config_parameter'].sudo().get_param('fantasy_premier_league.oidc_client_id')
+        client_id = self.env['ir.config_parameter'].sudo().get_str('fantasy_premier_league.oidc_client_id')
         result = self._run_browser_auth({
             'storage_state': json.loads(manager.browser_session),
             'client_id': client_id or None,

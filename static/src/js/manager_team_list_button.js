@@ -20,10 +20,10 @@ export class ManagerTeamListController extends ListController {
       });
    }
 }
-ManagerTeamListController.template = "module.fantasy_premier_league.ListView.Buttons";
 export const customManagerTeamListController = {
     ...listView,
     Controller: ManagerTeamListController,
+    buttonTemplate: "fantasy_premier_league.ManagerTeamListView.Buttons",
 };
 registry.category("views").add("verify_manager_team_data_js", customManagerTeamListController);
 

@@ -4,17 +4,18 @@ import { formView } from "@web/views/form/form_view";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
-import { useEffect, useState } from "@odoo/owl";
+import { proxy } from "@odoo/owl";
+import { useLayoutEffect } from "@web/owl2/utils";
 
 export class ManagerTeamFormAutoSyncController extends FormController {
     setup() {
         super.setup();
         this.notification = useService("notification");
-        this.syncState = useState({ loading: false });
+        this.syncState = proxy({ loading: false });
         this.syncToken = 0;
 
         // Runs on the first open and whenever the pager switches to another record
-        useEffect(
+        useLayoutEffect(
             (resId) => {
                 if (resId) {
                     this.syncManagerData(resId);

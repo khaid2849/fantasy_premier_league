@@ -346,7 +346,7 @@
                 <filter string="5.0" name="now_cost_50" domain="[('now_cost', '&lt;=', 5.0)]"/>
                 <filter string="4.5" name="now_cost_45" domain="[('now_cost', '&lt;=', 4.5)]"/>
                 <filter string="4.0" name="now_cost_40" domain="[('now_cost', '&lt;=', 4.0)]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter string="Team" name="fpl_team_id" domain="[]" context="{'group_by':'fpl_team_id'}"/>
                     <filter string="Position" name="element_type_id" domain="[]" context="{'group_by':'element_type_id'}"/>
                 </group>

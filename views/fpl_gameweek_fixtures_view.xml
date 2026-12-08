@@ -269,8 +269,8 @@
                 <field name="finished_provisional"/>
                 <field name="started"/>
                 <templates>
-                    <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click" style="border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin: 5px; padding: 0; position: relative;">
+                    <t t-name="card" class="p-0 border-0 bg-transparent">
+                        <div class="w-100" style="border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin: 5px; padding: 0; position: relative;">
                             <t t-if="record.finished_provisional.raw_value">
                                 <div class="ribbon-corner" style="position: absolute; top: 0; right: 0; width: 0; height: 0; border-left: 50px solid transparent; border-top: 50px solid #27AE60; z-index: 10;">
                                     <span style="position: absolute; top: -39px; right: 8px; transform: rotate(45deg); color: white; font-size: 11px; font-weight: bold; white-space: nowrap;">FT</span>
@@ -290,10 +290,10 @@
                                     <span>FT</span>
                                 </t>
                                 <t t-elif="record.started.raw_value">
-                                    <span><t t-esc="record.minutes.value"/>'</span>
+                                    <span><t t-out="record.minutes.value"/>'</span>
                                 </t>
                                 <t t-else="">
-                                    <span t-esc="luxon.DateTime.fromISO(record.kickoff_time.raw_value).toFormat('HH:mm')"/>
+                                    <span t-out="luxon.DateTime.fromISO(record.kickoff_time.raw_value).toFormat('HH:mm')"/>
                                 </t>
                             </div>
                             
@@ -322,14 +322,14 @@
                                             <div style="font-size: 24px; font-weight: bold; color: #000000; display: flex; align-items: center;">
                                                 <span style="min-width: 30px; text-align: center;">
                                                     <t t-if="record.team_h_score.raw_value !== null">
-                                                        <t t-esc="record.team_h_score.value"/>
+                                                        <t t-out="record.team_h_score.value"/>
                                                     </t>
                                                     <t t-else="">0</t>
                                                 </span>
                                                 <span style="margin: 0 8px; color: #BDC3C7;">:</span>
                                                 <span style="min-width: 30px; text-align: center;">
                                                     <t t-if="record.team_a_score.raw_value !== null">
-                                                        <t t-esc="record.team_a_score.value"/>
+                                                        <t t-out="record.team_a_score.value"/>
                                                     </t>
                                                     <t t-else="">0</t>
                                                 </span>
@@ -338,7 +338,7 @@
                                         <t t-else="">
                                             <!-- Show kickoff time for unstarted matches -->
                                             <div style="font-size: 18px; font-weight: bold; color: #34495E; padding: 8px 16px; background: #ECF0F1; border-radius: 20px;">
-                                                <t t-esc="luxon.DateTime.fromISO(record.kickoff_time.raw_value).toFormat('HH:mm')"/>
+                                                <t t-out="luxon.DateTime.fromISO(record.kickoff_time.raw_value).toFormat('HH:mm')"/>
                                             </div>
                                         </t>
                                     </div>
@@ -363,9 +363,9 @@
                             <div style="background: #ECF0F1; padding: 8px 12px; border-radius: 0 0 8px 8px; font-size: 12px; color: #7F8C8D;">
                                 <div style="display: flex; justify-content: space-between;">
                                     <span>
-                                        <t t-esc="luxon.DateTime.fromISO(record.kickoff_time.raw_value).toFormat('d MMM yyyy')"/>
+                                        <t t-out="luxon.DateTime.fromISO(record.kickoff_time.raw_value).toFormat('d MMM yyyy')"/>
                                     </span>
-                                    <span>GW <t t-esc="record.gameweek.value"/></span>
+                                    <span>GW <t t-out="record.gameweek.value"/></span>
                                 </div>
                             </div>
                         </div>
@@ -411,7 +411,7 @@
                 <separator/>
                 <filter string="Today" name="today" domain="[('kickoff_time', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0))), ('kickoff_time', '&lt;', datetime.datetime.combine(context_today() + datetime.timedelta(days=1), datetime.time(0,0,0)))]"/>
                 <filter string="This Week" name="this_week" domain="[('kickoff_time','&gt;=',(context_today()+relativedelta(weeks=-2,days=1,weekday=0)).strftime('%Y-%m-%d')),('kickoff_time','&lt;',(context_today()+relativedelta(weekday=6)).strftime('%Y-%m-%d'))]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter string="Season" name="group_by_season" domain="[]" context="{'group_by': 'season'}"/>
                     <filter string="Gameweek" name="group_by_gameweek" domain="[]" context="{'group_by': 'gameweek'}"/>
                     <filter string="Gameweek (Fold Finished)" name="group_by_event" domain="[]" context="{'group_by': 'event_id'}"/>

@@ -14,12 +14,12 @@ MONTH_PHASES = {
 def rank_form_html(rank, last_rank):
     """Rank with an up/down/same arrow, as shown on the FPL website."""
     if rank > last_rank:
-        icon, color = 'fa-arrow-circle-down', '#E60023'
+        icon, color = 'arrow_circle_down', '#E60023'
     elif rank < last_rank:
-        icon, color = 'fa-arrow-circle-up', '#34a853'
+        icon, color = 'arrow_circle_up', '#34a853'
     else:
-        icon, color = 'fa-circle', '#87668a'
-    return Markup('<p><i class="fa %s" style="color: %s"></i> %s</p>') % (icon, color, format(rank or 0, ','))
+        icon, color = 'circle', '#87668a'
+    return Markup('<p><i class="oi oi-filled" data-icon="%s" style="color: %s"></i> %s</p>') % (icon, color, format(rank or 0, ','))
 
 
 def _standing_o2m(phase_id, string):
@@ -83,9 +83,10 @@ class FPLLeagues(models.Model):
     is_april = fields.Boolean(compute='_compute_league_standing_phase')
     is_may = fields.Boolean(compute='_compute_league_standing_phase')
 
-    _sql_constraints = [
-        ('manager_league_uniq', 'unique(manager_id, type, league_id)', 'This league is already linked to the manager.'),
-    ]
+    _manager_league_uniq = models.Constraint(
+        'unique(manager_id, type, league_id)',
+        'This league is already linked to the manager.',
+    )
 
     @api.depends('active_phases_ids.phase_id.phase_id')
     def _compute_league_standing_phase(self):

@@ -27,7 +27,7 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button type="object" disabled="disabled" special="cancel" class="oe_stat_button" icon="fa-exchange">
+                        <button type="object" disabled="disabled" special="cancel" class="oe_stat_button" icon="swap_horiz">
                             <div class="o_field_widget o_stat_info">
                                 <span class="o_stat_value d-flex gap-1">
                                     <field name="chip_wildcard_state" readonly="1"/>
@@ -35,7 +35,7 @@
                                 <span class="o_stat_text">Wildcard</span>
                             </div>
                         </button>
-                        <button type="object" disabled="disabled" special="cancel" class="oe_stat_button" icon="fa-random">
+                        <button type="object" disabled="disabled" special="cancel" class="oe_stat_button" icon="shuffle">
                             <div class="o_field_widget o_stat_info">
                                 <span class="o_stat_value d-flex gap-1">
                                     <field name="chip_free_hit_state" readonly="1"/>
@@ -43,7 +43,7 @@
                                 <span class="o_stat_text">Free Hit</span>
                             </div>
                         </button>
-                        <button type="object" disabled="disabled" special="cancel" class="oe_stat_button" icon="fa-rocket">
+                        <button type="object" disabled="disabled" special="cancel" class="oe_stat_button" icon="rocket_launch">
                             <div class="o_field_widget o_stat_info">
                                 <span class="o_stat_value d-flex gap-1">
                                     <field name="chip_bench_boost_state" readonly="1"/>
@@ -51,7 +51,7 @@
                                 <span class="o_stat_text">Bench Boost</span>
                             </div>
                         </button>
-                        <button type="object" disabled="disabled" special="cancel" class="oe_stat_button" icon="fa-bars">
+                        <button type="object" disabled="disabled" special="cancel" class="oe_stat_button" icon="menu">
                             <div class="o_field_widget o_stat_info">
                                 <span class="o_stat_value d-flex gap-1">
                                     <field name="chip_triple_captain_state" readonly="1"/>
@@ -60,7 +60,7 @@
                             </div>
                         </button>
 
-                        <button type="object" name="action_open_entry_history" class="oe_stat_button" icon="fa-book">
+                        <button type="object" name="action_open_entry_history" class="oe_stat_button" icon="book">
                             <div class="o_field_widget o_stat_info">
                                 <span class="o_stat_text">Manager History</span>
                             </div>

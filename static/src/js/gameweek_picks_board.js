@@ -1,6 +1,6 @@
 /** @odoo-module */
 
-import { onMounted, onWillStart, onWillUnmount, onWillUpdateProps, useState } from "@odoo/owl";
+import { onMounted, onWillStart, onWillUnmount, onWillUpdateProps, proxy, t, useProps } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
@@ -21,17 +21,17 @@ const LIVE_REFRESH_DELAY = 60000;
  */
 export class FplPicksBoard extends FplPitchBase {
     static template = "fantasy_premier_league.PicksBoard";
-    static props = {
-        managerId: { type: [Number, Boolean], optional: true },
-        selectManager: { type: Boolean, optional: true },
-    };
+    props = useProps({
+        managerId: t.or([t.number(), t.boolean()]).optional(),
+        selectManager: t.boolean().optional(),
+    });
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
         this.notification = useService("notification");
 
-        this.state = useState({
+        this.state = proxy({
             managers: [],
             managerId: this.props.managerId || false,
             gameweeks: [],

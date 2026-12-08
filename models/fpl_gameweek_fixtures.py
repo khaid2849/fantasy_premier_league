@@ -215,7 +215,7 @@ class FplGameweekFixtures(models.Model):
     @api.model
     def _full_refresh_if_due(self):
         ICP = self.env['ir.config_parameter'].sudo()
-        last_refresh = fields.Datetime.to_datetime(ICP.get_param(FULL_REFRESH_PARAM) or False)
+        last_refresh = fields.Datetime.to_datetime(ICP.get_str(FULL_REFRESH_PARAM) or False)
         now = fields.Datetime.now()
         if last_refresh and now - last_refresh < FULL_REFRESH_INTERVAL:
             return
@@ -226,7 +226,7 @@ class FplGameweekFixtures(models.Model):
             # only runs every 6 hours).
             self.env['fpl.import.data'].cron_get_data_boostrap_static()
         self._poll_fixtures_once(None, send_live_notifications=False)
-        ICP.set_param(FULL_REFRESH_PARAM, fields.Datetime.to_string(now))
+        ICP.set_str(FULL_REFRESH_PARAM, fields.Datetime.to_string(now))
 
     @api.model
     def _get_live_polling_gameweeks(self):
@@ -466,4 +466,4 @@ class FplGameweekFixtures(models.Model):
         if not channel:
             return
         users = self.env['res.users'].search([('share', '=', False)])
-        channel.sudo().add_members(partner_ids=users.partner_id.ids, post_joined_message=False)
+        channel.sudo()._add_members(users=users, post_joined_message=False)

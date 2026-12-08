@@ -3,7 +3,7 @@
 import { registry } from "@web/core/registry";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { useService } from "@web/core/utils/hooks";
-import { Component } from "@odoo/owl";
+import { Component, useProps } from "@odoo/owl";
 
 function teamLogoUrl(teamId) {
     return teamId ? `/web/image/fpl.teams/${teamId}/photo` : "";
@@ -46,18 +46,18 @@ function openTeamWizard(actionService, teamId) {
  */
 export class FplTeamBadgeField extends Component {
     static template = "fantasy_premier_league.FplTeamBadgeField";
-    static props = { ...standardFieldProps };
+    props = useProps({ ...standardFieldProps });
 
     setup() {
         this.action = useService("action");
     }
 
     get teamId() {
-        return this.props.record.data.team_id[0];
+        return this.props.record.data.team_id?.id;
     }
 
     get teamName() {
-        return this.props.record.data.team_id[1];
+        return this.props.record.data.team_id?.display_name;
     }
 
     get teamCode() {
@@ -84,7 +84,7 @@ registry.category("fields").add("fpl_team_badge", {
  */
 export class FplStandingsFormField extends Component {
     static template = "fantasy_premier_league.FplStandingsFormField";
-    static props = { ...standardFieldProps };
+    props = useProps({ ...standardFieldProps });
 
     setup() {
         this.action = useService("action");
@@ -96,7 +96,7 @@ export class FplStandingsFormField extends Component {
             .map((r) => ({
                 id: r.resId,
                 result: r.data.result,
-                fixtureId: r.data.fixture_id[0] || false,
+                fixtureId: r.data.fixture_id?.id || false,
             }))
             .sort((a, b) => a.id - b.id);
     }
@@ -116,14 +116,14 @@ registry.category("fields").add("fpl_standings_form", {
  */
 export class FplNextOpponentField extends Component {
     static template = "fantasy_premier_league.FplNextOpponentField";
-    static props = { ...standardFieldProps };
+    props = useProps({ ...standardFieldProps });
 
     setup() {
         this.action = useService("action");
     }
 
     get opponentName() {
-        return this.props.record.data.next_opponent_id[1];
+        return this.props.record.data.next_opponent_id?.display_name;
     }
 
     get opponentCode() {
@@ -131,11 +131,11 @@ export class FplNextOpponentField extends Component {
     }
 
     get logoSrc() {
-        return teamLogoUrl(this.props.record.data.next_opponent_id[0]);
+        return teamLogoUrl(this.props.record.data.next_opponent_id?.id);
     }
 
     get fixtureId() {
-        return this.props.record.data.next_fixture_id[0];
+        return this.props.record.data.next_fixture_id?.id;
     }
 
     onLogoClick() {

@@ -1,9 +1,9 @@
 /** @odoo-module */
 
-import { useState } from "@odoo/owl";
+import { proxy, t, useProps } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
-import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
+import { X2ManyField, x2ManyField, x2ManyFieldProps } from "@web/views/fields/x2many/x2many_field";
 import { FplSquadBoard } from "./manager_squad_board";
 
 const VIEW_MODE_KEY = "fantasy_premier_league.manager_picks_view_mode";
@@ -19,15 +19,15 @@ const VIEW_MODES = ["pitch", "list"];
 export class FplManagerPicksField extends X2ManyField {
     static template = "fantasy_premier_league.ManagerPicksField";
     static components = { ...X2ManyField.components, FplSquadBoard };
-    static props = {
-        ...X2ManyField.props,
-        defaultMode: { type: String, optional: true },
-    };
+    props = useProps({
+        ...x2ManyFieldProps,
+        defaultMode: t.string().optional(),
+    });
 
     setup() {
         super.setup();
         const stored = browser.localStorage.getItem(VIEW_MODE_KEY);
-        this.display = useState({
+        this.display = proxy({
             mode: VIEW_MODES.includes(stored) ? stored : this.props.defaultMode || "pitch",
         });
     }

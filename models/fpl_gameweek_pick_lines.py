@@ -43,9 +43,10 @@ class FplGameweekPickLines(models.Model):
     started = fields.Boolean(related='gw_fixture_id.started')
     finished = fields.Boolean(related='gw_fixture_id.finished')
 
-    _sql_constraints = [
-        ('pick_element_uniq', 'unique(gameweek_pick_id, element_id)', 'A player can only be picked once.'),
-    ]
+    _pick_element_uniq = models.Constraint(
+        'unique(gameweek_pick_id, element_id)',
+        'A player can only be picked once.',
+    )
 
     @api.model
     def _sync_pick_lines(self, gameweek_pick, picks, live_elements, event, automatic_subs=()):

@@ -39,10 +39,10 @@ class FPLEvents(models.Model):
     event_chip_plays_ids = fields.One2many('fpl.event.chip.plays', 'event_id', string='Event Chip Plays')
     is_current_season = fields.Boolean(compute='_compute_is_current_season', search='_search_is_current_season')
 
-    _sql_constraints = [
-        ('event_id_season_uniq', 'unique(event_id, season)',
-         'An event with this ID already exists for this season.'),
-    ]
+    _event_id_season_uniq = models.Constraint(
+        'unique(event_id, season)',
+        'An event with this ID already exists for this season.',
+    )
 
     @api.depends('deadline_time')
     def _compute_season(self):

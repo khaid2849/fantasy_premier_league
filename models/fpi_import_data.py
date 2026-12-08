@@ -1,4 +1,3 @@
-import base64
 import hashlib
 import io
 import logging
@@ -7,6 +6,7 @@ from datetime import timedelta
 from PIL import Image
 
 from odoo import _, api, fields, models
+from odoo.tools import BinaryBytes
 
 from ..services.fpl_api_client import FPLApiException, fetch_many, http_get_bytes
 from .master_data import REGIONS
@@ -320,7 +320,7 @@ class FplImportData(models.AbstractModel):
                 except Exception as e:  # noqa: BLE001 - a broken badge must not stop the others
                     _logger.warning("Cannot render the badge of %s: %s", team.name, e)
                 else:
-                    vals.update(photo=base64.b64encode(png), photo_checksum=checksum)
+                    vals.update(photo=BinaryBytes(png), photo_checksum=checksum)
                     updated += 1
             team.write(vals)
         return updated
@@ -349,7 +349,7 @@ class FplImportData(models.AbstractModel):
                 vals['shirts_checked_at'] = fields.Datetime.now()
                 content = results[key]
                 if content and hashlib.sha1(content).hexdigest() != stored[field_name].get(team.id):
-                    vals[field_name] = base64.b64encode(content)
+                    vals[field_name] = BinaryBytes(content)
                     updated += 1
             if vals:
                 team.write(vals)
@@ -367,7 +367,7 @@ class FplImportData(models.AbstractModel):
             checksum = content and hashlib.sha1(content).hexdigest()
             vals = {'images_checked_at': fields.Datetime.now()}
             if content and checksum != player.photo_checksum:
-                vals.update(photo=base64.b64encode(content), photo_checksum=checksum)
+                vals.update(photo=BinaryBytes(content), photo_checksum=checksum)
                 updated += 1
             player.write(vals)
         return updated

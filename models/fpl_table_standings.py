@@ -46,10 +46,10 @@ class FplTableStandings(models.Model):
 
     last_synced = fields.Datetime(string='Last Synced')
 
-    _sql_constraints = [
-        ('team_id_uniq', 'unique(team_id)',
-         'A standings row already exists for this team.'),
-    ]
+    _team_id_uniq = models.Constraint(
+        'unique(team_id)',
+        'A standings row already exists for this team.',
+    )
 
     @api.depends('goals_for', 'goals_against')
     def _compute_goal_difference(self):

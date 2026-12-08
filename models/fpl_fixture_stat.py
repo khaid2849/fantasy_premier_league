@@ -36,7 +36,7 @@ class FplFixtureStat(models.Model):
     value = fields.Integer(string='Value')
     web_name = fields.Char(related='element_id.web_name', string='Player Name')
 
-    _sql_constraints = [
-        ('fixture_stat_uniq', 'unique(fixture_id, side, identifier, element_id)',
-         'A player can only have one value per statistic and fixture.'),
-    ]
+    _fixture_stat_uniq = models.Constraint(
+        'unique(fixture_id, side, identifier, element_id)',
+        'A player can only have one value per statistic and fixture.',
+    )
